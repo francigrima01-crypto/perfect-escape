@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Perfect escape</title>
+<meta name="claude:search" content="A phone-friendly statistics game about unsolved murders in US cities. The player gets 100 killers and makes four choices (years, danger level, weapons, city) while small charts of real data react. It ends with a wanted poster, a step chart of how each choice changed the result, and a page showing where the result falls among 1,476 real city records. Waving American flag header, red, white, blue and gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#B31942;--blue:#0A3161;--gold:#FFD61A;--dim:#4b5a6d;--line:#d3dbe4;--pale:#f3f6f9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--blue);font:18px/1.4 Calibri,Carlito,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:28px;line-height:1.1}h3{font-size:20px;line-height:1.2}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px var(--blue)}
+[hidden]{display:none!important}
+main{max-width:760px;margin:auto;padding:0 16px 36px}
+svg text{font:14px Calibri,Carlito,Arial,sans-serif;fill:var(--dim)}
+.ch{display:block;width:100%;overflow:visible}
+.note{font-size:16px;color:var(--dim)}
+.go{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:27px;background:var(--red);color:#fff;font-weight:700;font-size:21px}
+.run{background:var(--gold);color:var(--blue)}.alt{background:#fff;border:2px solid var(--blue);color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#flag{display:block;width:100%;height:clamp(118px,25vw,250px)}
+.ti{max-width:760px;margin:auto;padding:14px 16px 12px}
+h1{font-size:44px;line-height:1;letter-spacing:-.6px}.ti p{font-size:18px;color:var(--dim);margin-top:3px}
+#tally{display:grid;grid-template-columns:1fr auto;align-items:end;border-top:2px solid var(--blue);padding-top:10px}
+#tally div{font-size:18px;font-weight:700;line-height:1}#tally b{display:block;font-size:50px;line-height:.95;font-variant-numeric:tabular-nums}
+#tally .e{color:var(--red);text-align:right}
+#split{height:8px;background:var(--red);margin:8px 0 10px}#split i{display:block;height:100%;background:var(--blue);border-right:3px solid #fff;transition:width .3s}
+#yard{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));row-gap:7px}
+#yard button{border:0;background:none;padding:0;height:clamp(29px,7.5vw,48px);color:var(--blue);position:relative;border-radius:4px;transition:color .25s}
+#yard svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#yard .r{color:var(--red)}#yard .me{background:var(--gold);box-shadow:0 0 0 3px var(--gold);z-index:1}
+#tip{min-height:23px;margin-top:9px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="s" viewBox="4 0 52 96"><circle cx="30" cy="13" r="8" fill="currentColor"/><path d="M23 25H37Q41 25 41 30L39 54H21L19 30Q19 25 23 25Z" fill="currentColor"/><path d="M21 29L11 20L15 5M39 29L49 20L45 5M26 52L25 92M34 52L35 92" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g" viewBox="2 0 62 96"><circle cx="44" cy="12" r="8" fill="currentColor"/><path d="M33 24Q42 21 45 28L39 52Q33 57 28 52Z" fill="currentColor"/><path d="M43 28L52 40L62 35M35 27L20 32L14 45M36 51L48 63L44 84L51 87M31 52L24 70L6 73" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bc" viewBox="0 0 70 96"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M31 60V89M39 60V89" stroke="#1d2733" stroke-width="8"/><path d="M28 33L12 41V52M42 33L58 41V52" stroke="#0A3161" stroke-width="7"/><path d="M35 36V55" stroke="#0A3161" stroke-width="19"/><path d="M26 36H44M26 44H44M26 52H44" stroke="#fff" stroke-width="3" stroke-linecap="butt"/></g><circle cx="35" cy="16" r="10" fill="#F0CDAE"/><path d="M25 14A10 10 0 0 1 45 14Z" fill="#1d2733"/><rect x="25" y="15" width="20" height="5" fill="#1d2733"/><circle cx="31" cy="17.5" r="1.5" fill="#fff"/><circle cx="39" cy="17.5" r="1.5" fill="#fff"/><path d="M12 3V94M23 3V94M47 3V94M58 3V94M5 4H65M5 93H65" stroke="#6b7785" stroke-width="3" fill="none"/></symbol>
+<symbol id="br" viewBox="0 0 70 96"><circle cx="14" cy="38" r="12" fill="#6b7785"/><path d="M20 28L25 22" stroke="#6b7785" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M35 57L50 65L46 85L54 87M32 57L24 73L7 75" stroke="#1d2733" stroke-width="8"/><path d="M42 33L55 42L65 34M38 32L24 24" stroke="#B31942" stroke-width="7"/><path d="M39 35L35 53" stroke="#B31942" stroke-width="18"/><path d="M30 33L48 37M28 41L46 45M26 49L44 53" stroke="#fff" stroke-width="3" stroke-linecap="butt"/></g><circle cx="46" cy="15" r="10" fill="#F0CDAE"/><path d="M36 13A10 10 0 0 1 56 13Z" fill="#1d2733"/><rect x="36" y="14" width="20" height="5" fill="#1d2733"/><circle cx="46" cy="16.5" r="1.5" fill="#fff"/><circle cx="53" cy="16.5" r="1.5" fill="#fff"/></symbol></svg>
+<header><svg id="flag" viewBox="0 6 760 238" preserveAspectRatio="xMinYMid slice" role="img" aria-label="United States flag"><defs><linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".14" stop-color="#fff" stop-opacity=".14"/><stop offset=".36" stop-color="#000" stop-opacity=".2"/><stop offset=".58" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs><path d="M0 -20H760V280H0Z" fill="#fff"/><path d="M0 3.4L19 4.3L38 5.2L57 5.9L76 6.4L95 6.8L114 7.0L133 7.0L152 6.8L171 6.4L190 5.8L209 5.1L228 4.3L247 3.3L266 2.3L285 1.1L304 -0.0L323 -1.2L342 -2.3L361 -3.3L380 -4.3L399 -5.2L418 -5.9L437 -6.4L456 -6.8L475 -7.0L494 -7.0L513 -6.8L532 -6.4L551 -5.9L570 -5.1L589 -4.3L608 -3.3L627 -2.3L646 -1.2L665 -0.0L684 1.1L703 2.3L722 3.3L741 4.3L760 5.1L760 24.4L741 23.5L722 22.6L703 21.5L684 20.4L665 19.2L646 18.1L627 17.0L608 15.9L589 14.9L570 14.1L551 13.4L532 12.8L513 12.4L494 12.3L475 12.3L456 12.4L437 12.8L418 13.4L399 14.1L380 14.9L361 15.9L342 16.9L323 18.1L304 19.2L285 20.4L266 21.5L247 22.5L228 23.5L209 24.4L190 25.1L171 25.6L152 26.0L133 26.2L114 26.2L95 26.0L76 25.7L57 25.1L38 24.4L19 23.6L0 22.6ZM0 41.8L19 42.8L38 43.6L57 44.3L76 44.9L95 45.3L114 45.4L133 45.4L152 45.2L171 44.9L190 44.3L209 43.6L228 42.7L247 41.8L266 40.7L285 39.6L304 38.4L323 37.3L342 36.2L361 35.1L380 34.2L399 33.3L418 32.6L437 32.0L456 31.7L475 31.5L494 31.5L513 31.7L532 32.1L551 32.6L570 33.3L589 34.2L608 35.1L627 36.2L646 37.3L665 38.5L684 39.6L703 40.7L722 41.8L741 42.8L760 43.6L760 62.8L741 62.0L722 61.0L703 60.0L684 58.8L665 57.7L646 56.5L627 55.4L608 54.4L589 53.4L570 52.5L551 51.8L532 51.3L513 50.9L494 50.7L475 50.7L456 50.9L437 51.3L418 51.8L399 52.5L380 53.4L361 54.4L342 55.4L323 56.5L304 57.7L285 58.8L266 60.0L247 61.0L228 62.0L209 62.8L190 63.5L171 64.1L152 64.5L133 64.7L114 64.7L95 64.5L76 64.1L57 63.6L38 62.9L19 62.0L0 61.0ZM0 80.3L19 81.2L38 82.1L57 82.8L76 83.3L95 83.7L114 83.9L133 83.9L152 83.7L171 83.3L190 82.8L209 82.1L228 81.2L247 80.2L266 79.2L285 78.1L304 76.9L323 75.8L342 74.6L361 73.6L380 72.6L399 71.8L418 71.1L437 70.5L456 70.1L475 69.9L494 69.9L513 70.1L532 70.5L551 71.1L570 71.8L589 72.6L608 73.6L627 74.6L646 75.8L665 76.9L684 78.1L703 79.2L722 80.2L741 81.2L760 82.1L760 101.3L741 100.4L722 99.5L703 98.4L684 97.3L665 96.1L646 95.0L627 93.9L608 92.8L589 91.9L570 91.0L551 90.3L532 89.7L513 89.4L494 89.2L475 89.2L456 89.4L437 89.7L418 90.3L399 91.0L380 91.8L361 92.8L342 93.9L323 95.0L304 96.1L285 97.3L266 98.4L247 99.5L228 100.4L209 101.3L190 102.0L171 102.6L152 102.9L133 103.1L114 103.1L95 102.9L76 102.6L57 102.0L38 101.3L19 100.5L0 99.5ZM0 118.7L19 119.7L38 120.6L57 121.3L76 121.8L95 122.2L114 122.4L133 122.4L152 122.2L171 121.8L190 121.2L209 120.5L228 119.7L247 118.7L266 117.6L285 116.5L304 115.4L323 114.2L342 113.1L361 112.0L380 111.1L399 110.2L418 109.5L437 109.0L456 108.6L475 108.4L494 108.4L513 108.6L532 109.0L551 109.5L570 110.2L589 111.1L608 112.1L627 113.1L646 114.2L665 115.4L684 116.5L703 117.7L722 118.7L741 119.7L760 120.5L760 139.8L741 138.9L722 137.9L703 136.9L684 135.8L665 134.6L646 133.5L627 132.3L608 131.3L589 130.3L570 129.5L551 128.8L532 128.2L513 127.8L494 127.6L475 127.6L456 127.8L437 128.2L418 128.8L399 129.5L380 130.3L361 131.3L342 132.3L323 133.5L304 134.6L285 135.8L266 136.9L247 137.9L228 138.9L209 139.8L190 140.5L171 141.0L152 141.4L133 141.6L114 141.6L95 141.4L76 141.0L57 140.5L38 139.8L19 138.9L0 138.0ZM0 157.2L19 158.2L38 159.0L57 159.7L76 160.3L95 160.6L114 160.8L133 160.8L152 160.6L171 160.2L190 159.7L209 159.0L228 158.1L247 157.2L266 156.1L285 155.0L304 153.8L323 152.7L342 151.6L361 150.5L380 149.5L399 148.7L418 148.0L437 147.4L456 147.1L475 146.9L494 146.9L513 147.1L532 147.4L551 148.0L570 148.7L589 149.5L608 150.5L627 151.6L646 152.7L665 153.8L684 155.0L703 156.1L722 157.2L741 158.1L760 159.0L760 178.2L741 177.4L722 176.4L703 175.3L684 174.2L665 173.1L646 171.9L627 170.8L608 169.7L589 168.8L570 167.9L551 167.2L532 166.7L513 166.3L494 166.1L475 166.1L456 166.3L437 166.7L418 167.2L399 167.9L380 168.8L361 169.7L342 170.8L323 171.9L304 173.1L285 174.2L266 175.3L247 176.4L228 177.4L209 178.2L190 178.9L171 179.5L152 179.9L133 180.1L114 180.1L95 179.9L76 179.5L57 179.0L38 178.2L19 177.4L0 176.4ZM0 195.7L19 196.6L38 197.5L57 198.2L76 198.7L95 199.1L114 199.3L133 199.3L152 199.1L171 198.7L190 198.2L209 197.4L228 196.6L247 195.6L266 194.6L285 193.4L304 192.3L323 191.1L342 190.0L361 189.0L380 188.0L399 187.2L418 186.4L437 185.9L456 185.5L475 185.3L494 185.3L513 185.5L532 185.9L551 186.4L570 187.2L589 188.0L608 189.0L627 190.0L646 191.2L665 192.3L684 193.5L703 194.6L722 195.6L741 196.6L760 197.5L760 216.7L741 215.8L722 214.9L703 213.8L684 212.7L665 211.5L646 210.4L627 209.3L608 208.2L589 207.2L570 206.4L551 205.7L532 205.1L513 204.8L494 204.6L475 204.6L456 204.8L437 205.1L418 205.7L399 206.4L380 207.2L361 208.2L342 209.3L323 210.4L304 211.5L285 212.7L266 213.8L247 214.9L228 215.8L209 216.7L190 217.4L171 217.9L152 218.3L133 218.5L114 218.5L95 218.3L76 218.0L57 217.4L38 216.7L19 215.9L0 214.9ZM0 234.1L19 235.1L38 235.9L57 236.6L76 237.2L95 237.6L114 237.7L133 237.7L152 237.5L171 237.2L190 236.6L209 235.9L228 235.1L247 234.1L266 233.0L285 231.9L304 230.8L323 229.6L342 228.5L361 227.4L380 226.5L399 225.6L418 224.9L437 224.4L456 224.0L475 223.8L494 223.8L513 224.0L532 224.4L551 224.9L570 225.6L589 226.5L608 227.4L627 228.5L646 229.6L665 230.8L684 231.9L703 233.0L722 234.1L741 235.1L760 235.9L760 255.1L741 254.3L722 253.3L703 252.3L684 251.1L665 250.0L646 248.8L627 247.7L608 246.7L589 245.7L570 244.9L551 244.1L532 243.6L513 243.2L494 243.0L475 243.0L456 243.2L437 243.6L418 244.1L399 244.8L380 245.7L361 246.7L342 247.7L323 248.8L304 250.0L285 251.1L266 252.3L247 253.3L228 254.3L209 255.1L190 255.8L171 256.4L152 256.8L133 257.0L114 257.0L95 256.8L76 256.4L57 255.9L38 255.2L19 254.3L0 253.4Z" fill="#B31942"/><path d="M0 -8.6L19 -7.7L38 -6.8L57 -6.1L76 -5.6L95 -5.2L114 -5.0L133 -5.0L152 -5.2L171 -5.6L190 -6.2L209 -6.9L228 -7.7L247 -8.7L266 -9.7L285 -10.9L304 -12.0L304 134.6L285 135.8L266 136.9L247 137.9L228 138.9L209 139.8L190 140.5L171 141.0L152 141.4L133 141.6L114 141.6L95 141.4L76 141.0L57 140.5L38 139.8L19 138.9L0 138.0Z" fill="#0A3161"/><path d="M25.3 10.5L27.0 15.7L32.6 15.7L28.1 19.0L29.8 24.2L25.3 21.0L20.9 24.2L22.6 19.0L18.1 15.7L23.6 15.7ZM76.0 12.3L77.7 17.5L83.2 17.5L78.8 20.8L80.5 26.0L76.0 22.8L71.5 26.0L73.2 20.8L68.8 17.5L74.3 17.5ZM126.7 12.9L128.4 18.1L133.9 18.1L129.4 21.4L131.1 26.6L126.7 23.4L122.2 26.6L123.9 21.4L119.4 18.1L125.0 18.1ZM177.3 12.1L179.0 17.3L184.6 17.4L180.1 20.6L181.8 25.8L177.3 22.6L172.9 25.8L174.6 20.6L170.1 17.4L175.6 17.3ZM228.0 10.1L229.7 15.4L235.2 15.4L230.8 18.6L232.5 23.9L228.0 20.7L223.5 23.9L225.2 18.6L220.8 15.4L226.3 15.4ZM278.7 7.4L280.4 12.6L285.9 12.6L281.4 15.9L283.1 21.1L278.7 17.9L274.2 21.1L275.9 15.9L271.4 12.6L277.0 12.6ZM50.7 25.0L52.4 30.2L57.9 30.2L53.4 33.5L55.1 38.7L50.7 35.5L46.2 38.7L47.9 33.5L43.4 30.2L49.0 30.2ZM101.3 26.2L103.0 31.4L108.6 31.4L104.1 34.7L105.8 39.9L101.3 36.7L96.9 39.9L98.6 34.7L94.1 31.4L99.6 31.4ZM152.0 26.1L153.7 31.4L159.2 31.4L154.8 34.6L156.5 39.9L152.0 36.6L147.5 39.9L149.2 34.6L144.8 31.4L150.3 31.4ZM202.7 24.7L204.4 30.0L209.9 30.0L205.4 33.2L207.1 38.5L202.7 35.2L198.2 38.5L199.9 33.2L195.4 30.0L201.0 30.0ZM253.3 22.3L255.0 27.5L260.6 27.5L256.1 30.8L257.8 36.0L253.3 32.8L248.9 36.0L250.6 30.8L246.1 27.5L251.6 27.5ZM25.3 37.4L27.0 42.7L32.6 42.7L28.1 45.9L29.8 51.2L25.3 47.9L20.9 51.2L22.6 45.9L18.1 42.7L23.6 42.7ZM76.0 39.2L77.7 44.5L83.2 44.5L78.8 47.7L80.5 53.0L76.0 49.7L71.5 53.0L73.2 47.7L68.8 44.5L74.3 44.5ZM126.7 39.8L128.4 45.0L133.9 45.0L129.4 48.3L131.1 53.5L126.7 50.3L122.2 53.5L123.9 48.3L119.4 45.0L125.0 45.0ZM177.3 39.0L179.0 44.3L184.6 44.3L180.1 47.5L181.8 52.8L177.3 49.5L172.9 52.8L174.6 47.5L170.1 44.3L175.6 44.3ZM228.0 37.1L229.7 42.3L235.2 42.3L230.8 45.6L232.5 50.8L228.0 47.6L223.5 50.8L225.2 45.6L220.8 42.3L226.3 42.3ZM278.7 34.3L280.4 39.6L285.9 39.6L281.4 42.8L283.1 48.0L278.7 44.8L274.2 48.0L275.9 42.8L271.4 39.6L277.0 39.6ZM50.7 51.9L52.4 57.2L57.9 57.2L53.4 60.4L55.1 65.6L50.7 62.4L46.2 65.6L47.9 60.4L43.4 57.2L49.0 57.2ZM101.3 53.1L103.0 58.4L108.6 58.4L104.1 61.6L105.8 66.9L101.3 63.6L96.9 66.9L98.6 61.6L94.1 58.4L99.6 58.4ZM152.0 53.0L153.7 58.3L159.2 58.3L154.8 61.5L156.5 66.8L152.0 63.5L147.5 66.8L149.2 61.5L144.8 58.3L150.3 58.3ZM202.7 51.6L204.4 56.9L209.9 56.9L205.4 60.1L207.1 65.4L202.7 62.1L198.2 65.4L199.9 60.1L195.4 56.9L201.0 56.9ZM253.3 49.2L255.0 54.5L260.6 54.5L256.1 57.7L257.8 63.0L253.3 59.7L248.9 63.0L250.6 57.7L246.1 54.5L251.6 54.5ZM25.3 64.3L27.0 69.6L32.6 69.6L28.1 72.8L29.8 78.1L25.3 74.8L20.9 78.1L22.6 72.8L18.1 69.6L23.6 69.6ZM76.0 66.1L77.7 71.4L83.2 71.4L78.8 74.6L80.5 79.9L76.0 76.6L71.5 79.9L73.2 74.6L68.8 71.4L74.3 71.4ZM126.7 66.7L128.4 72.0L133.9 72.0L129.4 75.2L131.1 80.5L126.7 77.2L122.2 80.5L123.9 75.2L119.4 72.0L125.0 72.0ZM177.3 65.9L179.0 71.2L184.6 71.2L180.1 74.4L181.8 79.7L177.3 76.4L172.9 79.7L174.6 74.4L170.1 71.2L175.6 71.2ZM228.0 64.0L229.7 69.2L235.2 69.2L230.8 72.5L232.5 77.7L228.0 74.5L223.5 77.7L225.2 72.5L220.8 69.2L226.3 69.2ZM278.7 61.2L280.4 66.5L285.9 66.5L281.4 69.7L283.1 75.0L278.7 71.7L274.2 75.0L275.9 69.7L271.4 66.5L277.0 66.5ZM50.7 78.8L52.4 84.1L57.9 84.1L53.4 87.3L55.1 92.6L50.7 89.3L46.2 92.6L47.9 87.3L43.4 84.1L49.0 84.1ZM101.3 80.0L103.0 85.3L108.6 85.3L104.1 88.5L105.8 93.8L101.3 90.5L96.9 93.8L98.6 88.5L94.1 85.3L99.6 85.3ZM152.0 79.9L153.7 85.2L159.2 85.2L154.8 88.4L156.5 93.7L152.0 90.5L147.5 93.7L149.2 88.4L144.8 85.2L150.3 85.2ZM202.7 78.6L204.4 83.8L209.9 83.8L205.4 87.1L207.1 92.3L202.7 89.1L198.2 92.3L199.9 87.1L195.4 83.8L201.0 83.8ZM253.3 76.1L255.0 81.4L260.6 81.4L256.1 84.6L257.8 89.9L253.3 86.6L248.9 89.9L250.6 84.6L246.1 81.4L251.6 81.4ZM25.3 91.2L27.0 96.5L32.6 96.5L28.1 99.7L29.8 105.0L25.3 101.8L20.9 105.0L22.6 99.7L18.1 96.5L23.6 96.5ZM76.0 93.1L77.7 98.3L83.2 98.3L78.8 101.5L80.5 106.8L76.0 103.6L71.5 106.8L73.2 101.5L68.8 98.3L74.3 98.3ZM126.7 93.6L128.4 98.9L133.9 98.9L129.4 102.1L131.1 107.4L126.7 104.1L122.2 107.4L123.9 102.1L119.4 98.9L125.0 98.9ZM177.3 92.9L179.0 98.1L184.6 98.1L180.1 101.4L181.8 106.6L177.3 103.4L172.9 106.6L174.6 101.4L170.1 98.1L175.6 98.1ZM228.0 90.9L229.7 96.2L235.2 96.2L230.8 99.4L232.5 104.7L228.0 101.4L223.5 104.7L225.2 99.4L220.8 96.2L226.3 96.2ZM278.7 88.1L280.4 93.4L285.9 93.4L281.4 96.6L283.1 101.9L278.7 98.7L274.2 101.9L275.9 96.6L271.4 93.4L277.0 93.4ZM50.7 105.7L52.4 111.0L57.9 111.0L53.4 114.2L55.1 119.5L50.7 116.3L46.2 119.5L47.9 114.2L43.4 111.0L49.0 111.0ZM101.3 107.0L103.0 112.2L108.6 112.2L104.1 115.5L105.8 120.7L101.3 117.5L96.9 120.7L98.6 115.5L94.1 112.2L99.6 112.2ZM152.0 106.9L153.7 112.1L159.2 112.1L154.8 115.4L156.5 120.6L152.0 117.4L147.5 120.6L149.2 115.4L144.8 112.1L150.3 112.1ZM202.7 105.5L204.4 110.7L209.9 110.7L205.4 114.0L207.1 119.2L202.7 116.0L198.2 119.2L199.9 114.0L195.4 110.7L201.0 110.7ZM253.3 103.1L255.0 108.3L260.6 108.3L256.1 111.6L257.8 116.8L253.3 113.6L248.9 116.8L250.6 111.6L246.1 108.3L251.6 108.3ZM25.3 118.2L27.0 123.4L32.6 123.4L28.1 126.7L29.8 131.9L25.3 128.7L20.9 131.9L22.6 126.7L18.1 123.4L23.6 123.4ZM76.0 120.0L77.7 125.2L83.2 125.2L78.8 128.5L80.5 133.7L76.0 130.5L71.5 133.7L73.2 128.5L68.8 125.2L74.3 125.2ZM126.7 120.6L128.4 125.8L133.9 125.8L129.4 129.0L131.1 134.3L126.7 131.1L122.2 134.3L123.9 129.0L119.4 125.8L125.0 125.8ZM177.3 119.8L179.0 125.0L184.6 125.0L180.1 128.3L181.8 133.5L177.3 130.3L172.9 133.5L174.6 128.3L170.1 125.0L175.6 125.0ZM228.0 117.8L229.7 123.1L235.2 123.1L230.8 126.3L232.5 131.6L228.0 128.3L223.5 131.6L225.2 126.3L220.8 123.1L226.3 123.1ZM278.7 115.1L280.4 120.3L285.9 120.3L281.4 123.6L283.1 128.8L278.7 125.6L274.2 128.8L275.9 123.6L271.4 120.3L277.0 120.3Z" fill="#fff"/><path d="M0 -20H760V280H0Z" fill="url(#f)"/></svg><div class="ti"><h1>Perfect escape</h1><p>100 killers, four choices. How many get away with murder?</p></div></header>
+<main>
+<div id="game">
+<div id="tally" aria-live="polite"><div><b id="cg"></b>caught</div><div class="e"><b id="num"></b>escaped</div></div>
+<div id="split" aria-hidden="true"><i id="sp"></i></div>
+<div id="yard" role="group" aria-label="100 killers. Red and running: escaped. Blue with hands up: caught."></div>
+<p id="tip" class="note"></p>
+
+<style>
+nav{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 14px}
+nav::before{content:"";position:absolute;left:12.5%;right:12.5%;top:16px;height:2px;background:var(--red)}
+nav button{position:relative;border:0;background:none;padding:4px 2px;min-height:78px;font-weight:700;line-height:1.1;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:5px}
+nav i{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 9%,#d6466b 18%,var(--red) 52%,#7d0f2c)}
+nav [aria-current=step] i{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--gold)}
+nav small{font-size:14px;font-weight:400;color:var(--dim)}
+#moves{border-top:2px solid var(--blue);padding-top:16px}
+section h2 span{color:var(--red);margin-right:7px}
+section>.note{margin:4px 0 10px}
+.big{font-size:24px;font-weight:700;margin-top:6px}
+input[type=range]{width:100%;height:42px;margin:0;accent-color:var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--dim);margin-top:-4px}
+.w{display:grid;grid-template-columns:18px min(31%,140px) 1fr 36px;gap:8px;align-items:center;min-height:44px;font-weight:700}
+.w output{font-size:22px;text-align:right}.w u{width:14px;height:14px}
+#mix{display:flex;height:44px;margin:4px 0 8px}#mix i{border-right:2px solid #fff;transition:width .15s}
+#wh{min-height:23px;color:var(--red);font-size:16px;font-weight:700}
+select{width:100%;height:50px;background:#fff;border:2px solid var(--blue);border-radius:6px;padding:0 10px;font-size:18px}
+#wheel{font-size:34px;line-height:1.1;font-weight:700;min-height:42px;margin:6px 0 10px}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<nav id="nav" aria-label="Choices"></nav>
+<div id="moves">
+<section id="m0"><h2><span>1</span>When does it happen?</h2><input type="range" id="when" min="0" max="9" step="1" aria-label="Years" style="margin-top:8px"><div class="ends"><span>1991</span><span>2020</span></div><div class="big" id="whenv"></div></section>
+<section id="m1" hidden><h2><span>2</span>How dangerous is the city?</h2><p class="note">More murders usually go with fewer solved cases.</p><input type="range" id="rate" min="0" max="100" step="1" aria-label="Murder rate"><div class="ends"><span>Quiet</span><span>Very dangerous</span></div><div class="big" id="ratev"></div></section>
+<section id="m2" hidden><h2><span>3</span>How do they kill?</h2><p class="note">Arm your 100 killers. Whoever is left goes to “Others”.</p><div id="mix" aria-hidden="true"></div><div id="ws"></div><div class="w"><u style="background:#b9c4d0"></u><span>Others</span><span class="note" style="font-weight:400">fills the rest</span><output id="ov"></output></div><p id="wh" aria-live="polite"></p></section>
+<section id="m3" hidden><h2><span>4</span>Where does it happen?</h2><p class="note">Same killers, same weapons.</p><div id="wheel" aria-live="polite"></div><div class="two" style="margin-top:12px"><select id="city" aria-label="Choose a city"></select><button class="go alt" id="spin" style="margin:0;min-height:50px">Pick one at random</button></div></section>
+<button class="go" id="next"></button></div>
+</div>
+
+<style>
+#end{display:grid;gap:26px}
+#wp{border:3px solid var(--blue);outline:9px solid var(--blue);outline-offset:-15px;padding:0;text-align:center;overflow:hidden;box-shadow:0 14px 34px #0a316133;background:#fff}
+#wp>div{margin:17px;padding:14px 14px 18px;border:2px solid var(--gold)}
+#wp h2{font-size:clamp(50px,16.5vw,108px);line-height:.92;color:var(--red)}
+#wp.c h2{color:var(--blue);font-size:clamp(35px,11.4vw,80px);line-height:1}
+#wp .sub{font-size:21px;font-weight:700;margin-top:4px}
+#wp .ph{width:min(66%,270px);aspect-ratio:1;margin:12px auto;background:repeating-linear-gradient(#ffffff2e 0 1px,#fff0 1px 12.5%),radial-gradient(circle at 50% 42%,#2a5690,var(--blue) 72%);border:4px solid var(--gold);display:grid;place-items:center}
+#wp .ph svg{height:86%;width:86%}
+#wp.c .ph{background:repeating-linear-gradient(#0a316126 0 1px,#fff0 1px 12.5%),radial-gradient(circle at 50% 42%,#fff,#cfd8e2 78%)}
+#wp:not(.c) .ph svg{background:radial-gradient(circle,#ffd61a 0 47%,#fff0 48%)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;text-align:left;margin:0;border-top:2px solid var(--blue);padding-top:12px;line-height:1.2}
+dt{color:var(--dim)}dd{margin:0;font-weight:700}
+.why{margin:6px 0 12px}
+.st{display:grid;grid-template-columns:min(36%,200px) 1fr;gap:10px;align-items:center;min-height:56px;line-height:1.1;padding:4px 8px;margin-inline:-8px}
+.st.top{background:var(--gold)}.st>span{font-weight:700;font-size:18px}.st small{display:block;font-size:14px;font-weight:400}
+.t{position:relative;height:34px;background:repeating-linear-gradient(90deg,#0a31612e 0 1px,#fff0 1px 25%)}
+.t i{position:absolute;top:0;bottom:0;min-width:2px}.t b{position:absolute;top:4px;font-size:21px;line-height:26px;white-space:nowrap}
+.ax{display:grid;grid-template-columns:min(36%,200px) 1fr;gap:10px;font-size:14px;color:var(--dim)}.ax div{display:flex;justify-content:space-between}
+#res{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;border-top:2px solid var(--blue);padding-top:14px;font-size:22px;font-weight:700;line-height:1.15}#res b{font-size:clamp(70px,22vw,120px);line-height:.95;color:var(--red);font-variant-numeric:tabular-nums}
+#dist h2{margin-bottom:6px}#pc{font-size:clamp(70px,22vw,120px);line-height:.95;font-weight:700;color:var(--red);margin-top:14px}
+#dist ul{list-style:none;margin:8px 0 0;padding:0}#dist li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+#dist li b{color:var(--red)}#dist h3{margin-top:22px}#back{margin-bottom:18px}
+#how{margin-top:26px;border-top:2px solid var(--blue);padding-top:14px}#how h3{margin-bottom:8px}
+#how p{margin-bottom:10px}
+footer{color:#fff;background:var(--blue);border-top:22px solid;border-image:repeating-linear-gradient(var(--red) 0 4.4px,#fff 4.4px 8.8px) 22;padding:20px 16px 28px;font-size:16px}footer p{max-width:728px;margin:auto}
+</style>
+<div id="end" hidden>
+<div id="wp"><div><h2 id="wt"></h2><div class="sub" id="ws2"></div><div class="ph"><svg aria-hidden="true"><use id="wu"/></svg></div><dl id="wd"></dl></div></div>
+<div><h2 id="best"></h2><p class="why" id="why"></p><div id="bars"></div><div class="ax"><span></span><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div><p id="res"><b id="resn"></b><span>of 100 killers<br>got away</span></p>
+<button class="go run" id="see">See how you compare with real cities</button><button class="go" id="again">Same choices, another city</button><button class="go alt" id="reset">Start over</button></div></div>
+
+<div id="dist" hidden><h2>Where you stand among real cities</h2><p class="note">1,476 real records: 172 cities, up to ten three-year periods each.</p>
+<div id="pc"></div><p id="pt" style="font-size:20px;font-weight:700;line-height:1.25"></p>
+<svg class="ch" id="c4" height="270" style="margin-top:16px" role="img" aria-label="Histogram of real shares of murders not cleared, with your result marked"></svg>
+<p class="note" id="rg" style="margin-top:8px"></p>
+<h3>Real cities closest to your result</h3><ul id="near"></ul>
+<button class="go" id="back">Back to your result</button></div>
+
+<section id="how"><h3>How the numbers work</h3>
+<p class="note">A linear mixed-effects model estimates the share of murders cleared in 172 US cities over ten three-year periods (FBI data, 1991–2020). It uses the period, the murder rate, the mix of weapons, and random effects for the city and its state.</p>
+<p class="note">The model says how many of 100 murders are cleared, not which ones. Your killer is one picked at random.</p>
+<p class="note">“Others” are other or unknown weapons. The sliders stop where real cities stop.</p>
+<p class="note">These are associations, not causes. “Caught” means that the police report the case as cleared.</p></section>
+</main>
+<footer><p><b style="color:var(--gold)">Behind these figures are 236,063 real victims.</b><br>Student project, Applied Statistics 2026–27, Politecnico di Milano. Not an official FBI product.</p></footer>
+<script>
+{
+// name, state, city level, city trend per period, state effect, periods observed, median murders, real escapes (%) in those periods
+const C=[["Akron","OH",-3.235,1.2921,-3.298,"3456789",70,[50,44,35,46,22,41,31]],
+["Albuquerque","NM",0.407,-0.8401,-1.997,"0123456789",140,[22,62,29,19,28,25,35,19,39,76]],
+["Allentown","PA",-1.488,-0.2897,8.555,"0123456789",32,[17,29,30,15,41,35,50,25,26,44]],
+["Amarillo","TX",-1.038,-0.232,4.445,"0123456789",37,[7,6,19,59,45,35,30,19,19,24]],
+["Anaheim","CA",-5.672,1.6899,-6.63,"0123456789",37,[56,40,41,36,31,29,6,10,11,32]],
+["Anchorage","AK",-6.539,1.6118,-0.436,"0123456789",55,[52,36,31,5,31,27,10,20,15,34]],
+["Anne Arundel County","MD",-0.253,-0.6629,1.151,"01234569",38,[14,9,0,17,27,32,12,45]],
+["Arlington","TX",-2.543,-0.4438,4.445,"0123456789",47,[29,14,36,53,11,10,20,12,53,52]],
+["Atlanta","GA",8.418,1.1725,0.731,"12345678",346,[29,27,33,32,35,17,24,17]],
+["Atlantic City","NJ",-3.357,-0.3661,1.742,"012345789",30,[27,50,27,29,42,51,61,72,48]],
+["Aurora","CO",-5.546,0.5209,-3.773,"03456789",56,[26,55,64,30,22,34,46,35]],
+["Austin","TX",-1.989,0.5347,4.445,"023456789",88,[20,27,31,14,19,23,17,12,18]],
+["Bakersfield","CA",0.972,0.0273,-6.63,"0123456789",76,[37,28,41,28,54,36,37,27,46,43]],
+["Baltimore","MD",7.217,-0.606,1.151,"013456789",815,[28,42,36,37,48,48,52,60,61]],
+["Baltimore County","MD",2.548,0.285,1.151,"012345689",99,[26,14,5,12,14,12,15,23,25]],
+["Baton Rouge","LA",8.663,0.1324,3.595,"023456789",189,[20,26,34,27,36,43,42,46,39]],
+["Beaumont","TX",4.261,0.7545,4.445,"0123456789",38,[23,20,28,24,0,3,0,7,37,29]],
+["Boston","MA",-5.661,0.0667,-8.127,"0123456789",168,[46,51,49,43,64,58,52,44,47,60]],
+["Bridgeport","CT",1.641,-0.3599,-0.452,"0123456789",54,[45,40,50,32,47,44,39,25,34,66]],
+["Buffalo","NY",-4.811,-0.4476,-6.435,"0123456789",160,[43,58,27,51,59,67,60,76,54,69]],
+["Camden","NJ",10.348,-0.2439,1.742,"0123456789",120,[29,13,26,33,41,48,57,68,38,31]],
+["Charleston","SC",-10.144,1.628,5.248,"123456789",35,[47,32,61,46,46,33,18,9,31]],
+["Charlotte-Mecklenburg","NC",2.315,0.3042,8.871,"0123456789",212,[24,11,22,28,41,31,11,30,14,25]],
+["Chattanooga","TN",3.935,-0.2267,1.652,"13456789",66,[16,35,21,34,41,35,45,45]],
+["Chesapeake","VA",-3.974,-1.4833,3.48,"012456789",31,[24,17,32,55,45,58,43,64,63]],
+["Chester","PA",1.543,-0.8963,8.555,"0123456789",62,[21,32,29,56,45,67,68,67,71,65]],
+["Cincinnati","OH",0.517,0.2302,-3.298,"013456789",184,[16,18,69,52,52,43,53,43,53]],
+["Clayton County","GA",-2.939,-0.121,0.731,"0123456789",58,[25,31,35,28,54,40,49,36,62,53]],
+["Cleveland","OH",5.257,-2.2993,-3.298,"0123456789",250,[31,28,34,29,59,57,52,57,77,83]],
+["Cobb County","GA",-7.162,1.645,0.731,"013578",46,[51,30,24,33,5,23]],
+["Colorado Springs","CO",3.27,0.4991,-3.773,"013456789",63,[15,16,31,40,18,17,28,19,26]],
+["Columbia","SC",1.369,0.0165,5.248,"12456789",38,[21,16,25,37,49,35,30,33]],
+["Columbus","GA",9.052,0.3046,0.731,"012345678",61,[11,9,18,9,12,21,16,21,30]],
+["Columbus","OH",-3.374,-1.0045,-3.298,"012356789",264,[34,37,48,48,65,61,71,70,53]],
+["Compton","CA",4.993,-1.6654,-6.63,"0123456789",124,[58,41,54,78,82,68,59,85,87,72]],
+["Corpus Christi","TX",4.539,-0.4973,4.445,"0123456789",59,[15,6,20,9,9,18,32,11,18,44]],
+["Dallas","TX",6.269,-1.1203,4.445,"0123456789",626,[26,29,35,43,35,32,35,41,37,51]],
+["Dayton","OH",4.768,-0.7377,-3.298,"0123456789",104,[13,16,41,74,63,55,61,60,48,50]],
+["DeKalb County","GA",-2.694,-1.6972,0.731,"0125678",194,[39,25,36,58,56,63,89]],
+["Denver","CO",-13.485,1.8699,-3.773,"0123456789",175,[61,38,38,54,60,56,33,36,35,27]],
+["Des Moines","IA",-3.501,0.8686,-0.218,"23456789",31,[36,29,32,23,32,18,25,30]],
+["Detroit","MI",4.9,-0.4849,-10.354,"023456789",1124,[42,54,56,61,71,83,73,67,52]],
+["Durham","NC",-5.553,-0.053,8.871,"2346789",86,[65,43,7,46,31,43,54]],
+["East Orange","NJ",0.77,-0.1007,1.742,"0123456789",30,[16,29,8,70,72,30,22,15,35,40]],
+["El Paso","TX",2.225,0.5661,4.445,"0123456789",54,[12,20,7,11,7,6,3,9,8,13]],
+["Elizabeth","NJ",1.307,-0.1955,1.742,"0123456789",34,[22,2,12,24,34,63,51,41,20,30]],
+["Fairfax County","VA",-13.425,1.16,3.48,"013456789",47,[40,19,67,64,66,40,21,37,0]],
+["Fayetteville","NC",11.812,-0.3185,8.871,"0123456789",61,[6,2,16,2,20,22,6,5,4,41]],
+["Flint","MI",1.626,-2.0767,-10.354,"0123456789",121,[43,29,39,64,83,94,92,78,90,92]],
+["Fort Lauderdale","FL",0.993,-0.1012,-2.916,"0",70,[31]],
+["Fort Myers","FL",2.69,-0.2742,-2.916,"0",23,[26]],
+["Fort Wayne","IN",1.387,0.1068,-3.142,"0123456789",68,[33,46,21,31,42,27,40,42,68,29]],
+["Fort Worth","TX",1.757,-0.0654,4.445,"0123456789",186,[24,33,64,20,6,37,29,21,32,33]],
+["Fresno","CA",0.43,1.0051,-6.63,"012345678",138,[35,48,43,48,47,22,16,17,37]],
+["Fulton County","GA",-8.297,1.7378,0.731,"0235678",46,[59,44,48,22,41,9,49]],
+["Glendale","AZ",4.068,-0.614,-1.838,"0123456789",47,[17,22,27,50,0,40,38,29,42,51]],
+["Grand Rapids","MI",-8.081,-0.7669,-10.354,"01245789",51,[46,55,36,69,81,82,84,58]],
+["Greensboro","NC",-9.529,0.4188,8.871,"0123456789",80,[48,34,35,36,56,35,24,31,54,50]],
+["Gwinnett County","GA",2.339,-3.0275,0.731,"01278",46,[16,0,0,83,87]],
+["Hammond","IN",-13.16,-0.1247,-3.142,"01367",31,[47,68,87,73,76]],
+["Hampton","VA",8.817,-0.6148,3.48,"0123456789",35,[8,0,0,25,31,12,6,20,55,47]],
+["Harrisburg","PA",10.37,0.2238,8.555,"123456789",38,[21,0,16,0,0,3,13,30,50]],
+["Hartford","CT",-2.824,0.6171,-0.452,"0123456789",71,[37,30,36,70,38,63,57,32,41,38]],
+["Henrico County","VA",-3.752,0.9893,3.48,"0123456789",39,[17,32,29,42,32,37,11,59,7,9]],
+["High Point","NC",4.461,-0.3479,8.871,"0123456789",30,[0,41,10,24,23,9,0,0,54,29]],
+["Highland Park","MI",-4.643,0.181,-10.354,"01278",43,[64,63,75,67,78]],
+["Honolulu","HI",-6.115,0.5067,-3.145,"012389",84,[26,28,23,21,21,25]],
+["Horry County","SC",2.411,0.3549,5.248,"123456789",36,[26,21,17,8,8,24,56,43,9]],
+["Houston","TX",1.37,-0.3566,4.445,"0123456789",878,[34,34,33,32,41,22,19,28,43,57]],
+["Huntsville","AL",2.956,0.2631,2.786,"3456",42,[36,17,24,24]],
+["Indianapolis","IN",13.457,-1.1146,-3.142,"0123456789",342,[20,31,20,28,17,27,29,35,50,62]],
+["Inglewood","CA",0.173,-0.4,-6.63,"0123456789",72,[62,49,42,55,50,57,67,67,72,48]],
+["Irvington","NJ",-4.795,-0.7968,1.742,"012345679",43,[26,38,61,60,67,60,62,71,70]],
+["Jackson","MS",4.222,-0.3559,2.155,"012345678",166,[14,42,35,55,65,50,48,51,37]],
+["Jacksonville","FL",2.9,-0.2956,-2.916,"0",375,[30]],
+["Jersey City","NJ",4.062,-1.3292,1.742,"0123456789",67,[22,16,5,17,42,28,25,31,79,51]],
+["Kansas City","MO",-4.083,0.9086,5.534,"0123456789",332,[35,24,57,46,24,42,52,42,51,36]],
+["Knoxville","TN",2.979,-0.5465,1.652,"0123456789",68,[14,17,44,43,41,23,27,40,46,51]],
+["Lansing","MI",10.04,-0.7642,-10.354,"0123456789",33,[0,0,38,15,46,44,48,60,53,26]],
+["Laredo","TX",-5.394,0.6597,4.445,"0123456789",34,[40,27,53,36,35,29,32,20,20,15]],
+["Las Vegas","NV",-10.149,2.3068,-1.611,"013456789",360,[49,54,40,44,32,21,23,25,16]],
+["Lexington","KY",1.052,1.1616,0.503,"123456789",51,[33,27,26,9,0,20,18,19,23]],
+["Little Rock","AR",8.904,-1.392,2.154,"0123456789",125,[24,28,12,42,21,25,72,62,64,46]],
+["Long Beach","CA",-3.584,0.4547,-6.63,"0123456789",131,[48,50,43,58,54,50,37,36,34,41]],
+["Los Angeles","CA",2.741,0.3779,-6.63,"0123456789",1343,[38,42,44,56,43,42,55,20,28,32]],
+["Louisville","KY",-3.994,-0.1812,0.503,"456789",179,[57,48,28,34,48,64]],
+["Lubbock","TX",5.876,-1.5505,4.445,"0123456789",36,[12,2,14,15,0,19,29,25,24,69]],
+["Lynwood","CA",-3.807,-0.0699,-6.63,"0123456789",40,[52,64,58,75,70,72,30,47,77,43]],
+["Macon","GA",5.574,0.5908,0.731,"013456",54,[47,11,12,20,35,23]],
+["Memphis","TN",7.996,-0.8676,1.652,"0123456789",436,[19,32,26,41,23,39,33,48,51,58]],
+["Mesa","AZ",-6.643,1.1854,-1.838,"0123456789",50,[7,31,39,65,55,17,17,18,12,21]],
+["Miami","FL",-4.435,0.4521,-2.916,"0",389,[54]],
+["Miami-Dade County","FL",-2.871,0.2927,-2.916,"0",517,[45]],
+["Milwaukee","WI",9.526,-0.487,5.727,"0123456789",358,[13,16,15,28,26,26,28,36,37,41]],
+["Minneapolis","MN",-6.305,0.3363,-0.506,"056789",132,[42,43,39,36,43,56]],
+["Modesto","CA",5.892,0.4583,-6.63,"0123456789",42,[31,11,0,12,23,40,22,27,26,24]],
+["Montgomery","AL",-0.277,0.0294,2.786,"2456",86,[36,29,24,44]],
+["Montgomery County","MD",-0.491,0.7177,1.151,"0123456789",56,[21,9,24,23,0,16,18,21,11,23]],
+["Nashville","TN",-12.153,1.4977,1.652,"0123456789",247,[60,54,33,39,51,55,46,33,39,41]],
+["New Haven","CT",8.591,-2.4285,-0.452,"012356789",50,[15,16,19,47,55,63,30,77,82]],
+["New Orleans","LA",-3.487,-0.419,3.595,"012356789",550,[60,57,37,59,78,63,72,67,65]],
+["New York City","NY",2.112,0.5882,-6.435,"012389",1994,[40,47,14,41,25,26]],
+["Newark","NJ",1.858,-1.1357,1.742,"012345679",264,[35,32,27,42,48,57,63,64,68]],
+["Newport News","VA",2.201,-0.4264,3.48,"0123456789",66,[15,17,18,51,33,49,36,41,60,36]],
+["Norfolk","VA",9.74,-1.1033,3.48,"0123456789",112,[14,6,7,43,37,47,42,38,50,36]],
+["North Charleston","SC",3.891,0.5882,5.248,"123456789",36,[17,25,24,11,32,39,32,35,29]],
+["North Las Vegas","NV",-7.537,0.1294,-1.611,"12345789",54,[58,54,63,48,59,45,61,42]],
+["North Little Rock","AR",-7.276,1.8716,2.154,"0123456789",31,[39,57,53,67,50,21,30,10,25,33]],
+["Oakland","CA",-0.065,0.1354,-6.63,"023456789",285,[46,42,61,66,73,55,57,50,53]],
+["Oklahoma City","OK",4.071,-0.6612,6.123,"0123456789",184,[18,9,27,19,27,36,27,30,29,41]],
+["Omaha","NE",-2.625,0.8125,0.278,"6789",108,[54,37,20,17]],
+["Ontario","CA",-16.618,2.6996,-6.63,"012456789",30,[81,79,58,67,30,7,22,21,23]],
+["Orlando","FL",2.348,-0.2394,-2.916,"0",47,[28]],
+["Oxnard","CA",-11.772,2.1639,-6.63,"0123456789",35,[55,66,56,52,53,39,31,26,51,9]],
+["Paterson","NJ",4.703,-0.336,1.742,"0123456789",50,[19,18,18,15,16,9,43,38,26,56]],
+["Philadelphia","PA",5.045,-0.6041,8.555,"012345678",1048,[23,33,29,27,36,38,32,33,51]],
+["Phoenix","AZ",-4.915,0.8044,-1.838,"0123456789",494,[29,44,55,53,61,55,31,17,43,29]],
+["Pine Bluff","AR",3.033,-0.9552,2.154,"012456789",43,[39,24,20,49,40,81,56,69,69]],
+["Pittsburgh","PA",1.077,0.1498,8.555,"012345678",160,[22,24,28,16,21,40,41,48,37]],
+["Pomona","CA",-5.984,0.2124,-6.63,"0123456789",62,[62,46,54,65,59,65,48,77,44,43]],
+["Portland","OR",-7.252,-0.4907,-6.717,"0145679",76,[43,42,55,49,61,60,56]],
+["Portsmouth","VA",0.66,-0.438,3.48,"0123456789",53,[35,25,22,45,62,49,44,44,61,46]],
+["Prince George's County","MD",-11.878,1.4606,1.151,"012345679",301,[48,56,46,70,68,51,45,19,31]],
+["Providence","RI",-4.046,-1.8372,-8.027,"012345689",53,[40,64,40,49,56,74,76,69,90]],
+["Raleigh","NC",7.162,-0.322,8.871,"0123456",67,[4,14,0,4,0,38,0]],
+["Reading","PA",-0.535,0.2058,8.555,"023456789",35,[29,21,40,23,27,31,20,26,52]],
+["Reno","NV",6.194,0.0874,-1.611,"0123456789",36,[13,22,0,0,11,13,12,33,42,11]],
+["Richmond","CA",-1.208,-0.5931,-6.63,"0123456789",86,[62,57,49,50,70,78,63,76,58,70]],
+["Richmond","VA",1.179,0.6017,3.48,"0123456789",202,[44,55,33,66,61,28,21,31,37,52]],
+["Riverside","CA",-2.683,0.199,-6.63,"0123456789",51,[44,43,39,30,41,45,11,37,41,45]],
+["Roanoke","VA",4.044,-0.1181,3.48,"012456789",32,[3,19,8,56,19,31,19,40,22]],
+["Rochester","NY",-3.113,0.3138,-6.435,"0123456789",124,[46,46,60,48,48,50,49,54,40,57]],
+["Rockford","IL",-1.303,0.3619,0.025,"056789",62,[30,36,37,46,56,31]],
+["Rocky Mount","NC",8.681,-1.058,8.871,"01236789",30,[3,0,19,12,33,30,45,50]],
+["Sacramento","CA",10.151,-0.0519,-6.63,"0123456789",126,[30,12,13,24,26,24,13,23,52,28]],
+["Saginaw","MI",-3.078,-0.0784,-10.354,"012356789",47,[60,40,57,51,70,67,83,83,62]],
+["Salinas","CA",-4.99,-0.5207,-6.63,"0123456789",48,[39,23,55,64,72,70,81,63,72,49]],
+["Salt Lake City","UT",2.547,-0.1423,1.498,"0123456789",38,[13,30,42,10,37,8,11,14,21,46]],
+["San Antonio","TX",-6.653,0.9701,4.445,"0123456789",314,[52,34,22,26,28,35,14,26,27,38]],
+["San Bernardino","CA",5.889,-0.372,-6.63,"123456789",135,[40,39,37,46,47,45,33,61,62]],
+["San Diego","CA",-3.75,1.6944,-6.63,"0123456789",158,[45,37,39,31,21,30,0,31,5,19]],
+["San Francisco","CA",-14.174,1.554,-6.63,"0123456789",185,[54,64,45,57,60,62,50,43,44,21]],
+["San Jose","CA",0.128,0.139,-6.63,"0123456789",98,[31,23,31,21,14,33,30,37,41,28]],
+["Santa Ana","CA",-2.541,0.8186,-6.63,"0123456789",64,[69,61,8,34,36,24,0,26,48,51]],
+["Savannah-Chatham","GA",-10.946,1.4645,0.731,"01245678",83,[69,45,56,44,28,49,73,40]],
+["Seattle","WA",-4.905,-0.7639,1.195,"0123456789",85,[29,34,51,31,26,34,18,51,40,54]],
+["Shreveport","LA",6.679,-1.6105,3.595,"0123456789",115,[24,29,26,31,55,40,45,59,59,60]],
+["South Bend","IN",-0.48,-0.3418,-3.142,"123456789",46,[34,48,58,39,36,38,36,41,75]],
+["Spokane","WA",4.979,-0.1934,1.195,"0123456789",34,[9,16,26,20,3,6,18,15,23,37]],
+["Springfield","MA",0.347,-1.597,-8.127,"0123456789",46,[18,19,52,67,55,39,52,85,77,72]],
+["St. Louis","MO",10.314,-0.6965,5.534,"0123456789",417,[26,13,30,39,44,50,33,51,49,61]],
+["St. Louis County","MO",-1.514,0.5326,5.534,"0123456789",46,[16,15,0,12,36,18,28,7,42,22]],
+["St. Paul","MN",1.498,0.7807,-0.506,"1789",66,[22,11,21,25]],
+["St. Petersburg","FL",0.214,-0.0218,-2.916,"0",83,[30]],
+["Stockton","CA",0.677,-0.1882,-6.63,"0123456789",128,[44,36,36,43,45,42,54,56,69,45]],
+["Suffolk County","NY",-10.768,-1.0785,-6.435,"456789",84,[75,49,74,65,71,53]],
+["Syracuse","NY",9.479,0.1962,-6.435,"0123456789",54,[14,12,3,12,42,15,14,38,39,35]],
+["Tacoma","WA",1.545,0.9556,1.195,"0123456789",49,[40,35,0,14,21,14,25,0,17,29]],
+["Tampa","FL",-0.293,0.0299,-2.916,"0",156,[37]],
+["Toledo","OH",3.68,0.4262,-3.298,"0123456789",88,[27,30,10,24,7,11,40,24,45,38]],
+["Trenton","NJ",7.286,-0.8671,1.742,"0123456789",58,[6,13,3,15,35,27,64,45,54,59]],
+["Tucson","AZ",0.715,-0.2129,-1.838,"0123456789",142,[22,41,16,39,47,35,36,33,45,45]],
+["Tulsa","OK",4.513,0.5738,6.123,"0123456789",153,[14,13,19,14,22,20,19,14,36,24]],
+["Vallejo","CA",4.291,-1.2193,-6.63,"012356789",45,[14,38,27,22,62,71,60,40,72]],
+["Virginia Beach","VA",-0.473,1.3455,3.48,"0123456789",54,[26,1,0,15,29,24,4,15,0,13]],
+["Waco","TX",2.309,-0.5713,4.445,"0123456789",32,[22,4,42,18,49,38,20,31,71,19]],
+["Washington","DC",-1.849,1.5674,2.919,"016789",468,[45,60,18,23,33,32]],
+["West Palm Beach","FL",-7.855,0.8007,-2.916,"0",63,[62]],
+["Wichita","KS",-0.835,-0.0364,-0.719,"456789",80,[49,38,23,17,30,53]],
+["Wilmington","DE",1.962,-0.5413,-0.027,"3456789",68,[32,62,56,46,69,47,76]],
+["Winston-Salem","NC",-0.708,-0.4304,8.871,"01234678",49,[5,30,29,46,56,15,32,33]],
+["Youngstown","OH",1.693,-1.6325,-3.298,"345678",72,[56,52,63,75,86,87]]];
+const W=[['guns','Guns',35,93,'#B31942'],['knife','Knives',0,35,'#0A3161'],['hands','Hands, feet',0,24,'#5d7fa8'],['blunt','Blunt objects',0,13,'#FFD61A']],OMAX=32;
+const BASE={when:0,rate:50,guns:71,knife:12,hands:5,blunt:3,city:-1};
+const $=i=>document.getElementById(i),names=['When','How dangerous','How','Where'],long=['The years','The danger level','The weapons','The city'];
+const mr=v=>v<=50?Math.exp(Math.log(2)+(Math.log(11.5)-Math.log(2))*v/50):Math.exp(Math.log(11.5)+(Math.log(64)-Math.log(11.5))*(v-50)/50);
+const others=s=>100-s.guns-s.knife-s.hands-s.blunt;
+const T=[0,-.14210084,-2.8614229,-10.434583,-10.362296,-8.8684119,-8.7427486,-8.9854738,-12.067399,-11.267714];
+const model=(t,g,k,h,b,m,c)=>{const l=Math.log(m);return 38.376112+T[t]+.91947047*g-.0040816293*g*g+.18678901*k+1.2285651*h+.33631711*b+6.0663022*l-.18641561*g*l-.36265808*h*l+(c?c[2]+c[3]*t+c[4]:0)};
+const caught=s=>Math.min(100,Math.max(0,model(s.when,s.guns,s.knife,s.hands,s.blunt,mr(s.rate),C[s.city])));
+const esc=s=>100-Math.round(caught(s));
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let S={...BASE},step=0,mine=-1,view='play',busy=false,order=[...Array(100).keys()];
+const shuffle=()=>{for(let i=99;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}};
+const span=t=>`${1991+3*t}–${1993+3*t}`,cname=i=>i<0?'Average city':`${C[i][0]}, ${C[i][1]}`,rt=()=>+mr(S.rate).toFixed(1),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const REC=C.flatMap((c,i)=>[...c[5]].map((t,k)=>[c[7][k],i,+t])); // [escapes, city, period]
+
+$('yard').innerHTML=order.map(i=>`<button type="button" data-i="${i}"><svg aria-hidden="true"><use href="#s"/></svg></button>`).join('');
+$('nav').innerHTML=names.map((n,i)=>`<button type="button" data-m="${i}"><i></i>${n}<small></small></button>`).join('');
+$('ws').innerHTML=W.map(([k,n,a,b,c])=>`<div class="w"><u style="background:${c}"></u><label for="${k}">${n}</label><input type="range" id="${k}" min="${a}" max="${b}" style="accent-color:${k==='blunt'?'#8a6a00':c}"><output id="${k}v"></output></div>`).join('');
+$('mix').innerHTML='<i></i>'.repeat(5);
+
+function yard(){
+  const e=esc(S);$('num').textContent=e;$('cg').textContent=100-e;$('sp').style.width=100-e+'%';
+  [...$('yard').children].forEach((b,i)=>{const r=order[i]<e;b.className=(r?'r':'')+(i===mine?' me':'');b.firstChild.firstChild.setAttribute('href',r?'#g':'#s');b.setAttribute('aria-label',`Killer ${i+1}${i===mine?', yours':''}`);b.setAttribute('aria-pressed',i===mine)});
+}
+const wide=id=>{const s=$(id),w=s.clientWidth||340;s.setAttribute('viewBox',`0 0 ${w} ${s.getAttribute('height')}`);return w};
+function charts(){
+  if(view==='dist'){const w=wide('c4'),e=esc(S),B=Array(20).fill(0);REC.forEach(r=>B[Math.min(19,Math.floor(r[0]/5))]++);
+    const M=Math.max(...B),x=v=>8+v/100*(w-16),y=n=>222-n/M*158,k=Math.min(19,Math.floor(e/5)),sd=dev(),a=Math.max(0,e-sd),b=Math.min(100,e+sd),tx=Math.min(w-52,Math.max(52,x(e)));
+    $('c4').innerHTML=B.map((n,i)=>`<rect x="${x(i*5)+.75}" y="${y(n)}" width="${(w-16)/20-1.5}" height="${222-y(n)}" fill="${i===k?'#FFD61A':i<k?'#B31942':'#0A3161'}"${i===k?' stroke="#0A3161"':''}/>`).join('')+`<path d="M8 222H${w-8}" stroke="#0A3161" stroke-width="1.5"/><path d="M${x(e)} 40V222" stroke="#0A3161" stroke-width="2"/><text x="${tx}" y="22" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#0A3161">You: ${e} of 100</text><path d="M${x(a)} 36H${x(b)}M${x(a)} 31V41M${x(b)} 31V41" stroke="#0A3161" stroke-width="2"/>`+[0,25,50,75,100].map(v=>`<text x="${x(v)}" y="240" text-anchor="${v===0?'start':v===100?'end':'middle'}">${v}</text>`).join('')+`<text x="${w/2}" y="262" text-anchor="middle">killers who escape, out of 100</text>`}
+}
+const dev=()=>Math.round(23.7288*(S.city<0?70:C[S.city][6])**-.1435545);
+function draw(){
+  if(S.city>=0&&!C[S.city][5].includes(S.when))S.city=-1;
+  yard();
+  $('city').innerHTML='<option value="-1">Average city</option>'+C.map((c,i)=>c[5].includes(S.when)?`<option value="${i}">${cname(i)}</option>`:'').join('');$('city').value=S.city;
+  $('when').value=S.when;$('whenv').textContent=span(S.when);
+  $('rate').value=S.rate;$('ratev').textContent=rt()+' murders a year per 100,000 people';
+  W.forEach(([k])=>{$(k).value=S[k];$(k+'v').textContent=S[k]});$('ov').textContent=others(S);
+  [...W.map(a=>[S[a[0]],a[4]]),[others(S),'#b9c4d0']].forEach(([v,c],i)=>{const b=$('mix').children[i];b.style.width=v+'%';b.style.background=c});
+  $('wheel').textContent=cname(S.city);
+  const d=[span(S.when),rt()+' per 100k',S.guns+' guns',S.city<0?'Average':C[S.city][0]];
+  [...$('nav').children].forEach((b,i)=>{b.lastChild.textContent=d[i];if(i===step&&view==='play')b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  for(let i=0;i<4;i++)$('m'+i).hidden=i!==step;
+  $('game').hidden=view==='dist';$('moves').hidden=view!=='play';$('end').hidden=view!=='result';$('dist').hidden=view!=='dist';
+  $('next').textContent=step<3?'Next choice':'Let them run';$('next').classList.toggle('run',step===3);
+  $('tip').textContent=mine<0?'Tap one figure: that killer is yours.':view==='result'?'The gold one is your killer.':'The gold one is yours. The final draw decides.';
+  if(view==='result')finish();if(view==='dist')compare();charts();
+}
+function finish(){
+  const e=esc(S),sd=dev(),free=order[mine]<e,s={...BASE};let p=esc(s);
+  const run=[['when'],['rate'],W.map(w=>w[0]),['city']].map(k=>{k.forEach(x=>s[x]=S[x]);const q=esc(s),r=[p,q,q-p];p=q;return r});
+  const top=Math.max(...run.map(r=>Math.abs(r[2]))),i=run.findIndex(r=>Math.abs(r[2])===top),v=run[i][2];
+  $('wp').className=free?'':'c';$('wt').textContent=free?'WANTED':'CASE CLOSED';$('ws2').textContent=free?'Your killer got away':'Your killer was caught';$('wu').setAttribute('href',free?'#br':'#bc');
+  const D=[[free?'Last seen':'Caught in',cname(S.city)],['Years',span(S.when)],['Murder rate',rt()+' per 100,000 people'],['The 100',`${S.guns} guns, ${S.knife} knives, ${S.hands} hands, ${S.blunt} blunt, ${others(S)} others`],['Escaped',`${e} of 100`],['Biggest effect',top?`${long[i].toLowerCase()} (${sg(v)} ${Math.abs(v)===1?'escape':'escapes'})`:'none of your choices']];
+  $('wd').innerHTML=D.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const was=['1991–1993','11.5 murders per 100,000','71 guns and 12 knives','an average city'],now=[span(S.when),rt()+' murders per 100,000',`${S.guns} guns and ${S.knife} knives`,cname(S.city)];
+  $('best').textContent=top?`${long[i]} made the biggest difference`:'Your choices changed nothing';
+  $('why').textContent=top?`Choosing ${now[i]} instead of ${was[i]} let ${Math.abs(v)} ${v>0?'more':'fewer'} ${Math.abs(v)===1?'killer':'killers'} escape. No other choice moved the result ${run.filter(r=>Math.abs(r[2])===top).length>1?'more':'as much'}.`:'You are still at the starting point.';
+  const row=(n,sub,l,r,c,t,hi)=>`<div class="st${hi?' top':''}"><span>${n}<small>${sub}</small></span><div class="t"><i style="left:${l}%;width:${r-l}%;background:${c}"></i><b style="${r>76?`right:${100-l+2}%`:`left:${r+2}%`}">${t}</b></div></div>`;
+  $('bars').innerHTML=run.map(([a,b,d],j)=>row(names[j],[span(S.when),rt()+' per 100,000',S.guns+' guns, '+S.knife+' knives',cname(S.city)][j],Math.min(a,b),Math.max(a,b),d>=0?'var(--red)':'var(--blue)',d?sg(d):'0',top&&j===i)).join('');$('resn').textContent=e;
+}
+function compare(){
+  const e=esc(S),sd=dev(),q=Math.round(REC.filter(r=>r[0]<e).length/REC.length*100);
+  $('pc').textContent=q+'%';$('pt').textContent=`of real records had fewer killers escaping than your ${e} of 100.`;
+  $('rg').textContent=`Red: fewer escapes than you. Blue: more. The bracket shows how precise the model is: in a real city with your choices, the number would fall between ${Math.max(0,e-sd)} and ${Math.min(100,e+sd)} about two times out of three.`;
+  const u=new Set();$('near').innerHTML=REC.map(r=>[Math.abs(r[0]-e),...r]).sort((a,b)=>a[0]-b[0]||C[b[2]][6]-C[a[2]][6]).filter(r=>!u.has(r[2])&&u.add(r[2])).slice(0,4).map(r=>`<li><span>${cname(r[2])}, ${span(r[3])}</span><b>${r[1]} of 100</b></li>`).join('');
+}
+async function run(){
+  if(busy)return;busy=true;if(mine<0)mine=Math.floor(Math.random()*100);scrollTo({top:$('tally').offsetTop-10});
+  if(!calm.matches)for(let k=0;k<10;k++){shuffle();yard();await wait(80+k*20)}else shuffle();
+  await wait(calm.matches?0:500);view='result';busy=false;draw();$('end').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
+}
+async function spin(){
+  if(busy)return;busy=true;const ok=C.map((c,i)=>i).filter(i=>C[i][5].includes(S.when)&&i!==S.city),pick=()=>ok[Math.floor(Math.random()*ok.length)],keep=S.city;
+  if(!calm.matches)for(let k=0;k<14;k++){S.city=pick();$('wheel').textContent=cname(S.city);await wait(40+k*12)}
+  S.city=pick();busy=false;draw();
+}
+$('yard').onclick=e=>{const b=e.target.closest('button');if(b&&view==='play'&&!busy){mine=+b.dataset.i;draw()}};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){step=+b.dataset.m;view='play';$('wh').textContent='';draw()}};
+$('when').oninput=e=>{S.when=+e.target.value;draw()};
+$('rate').oninput=e=>{S.rate=+e.target.value;draw()};
+W.forEach(([k,n,a,b])=>$(k).oninput=e=>{const free=others(S)+S[k],want=+e.target.value,v=Math.max(a,free-OMAX,Math.min(b,free,want));$('wh').textContent=want>v?'All 100 are armed. Lower another weapon first.':want<v?`Others stops at ${OMAX}, as in real cities. Raise another weapon first.`:'';S[k]=v;draw()});
+$('city').onchange=e=>{S.city=+e.target.value;draw()};
+$('spin').onclick=spin;
+$('next').onclick=()=>{if(busy)return;if(step<3){step++;draw()}else run()};
+$('again').onclick=async()=>{view='play';step=3;draw();scrollTo({top:$('nav').offsetTop-10});await spin();await wait(700);await run()};
+$('reset').onclick=()=>{S={...BASE};step=0;mine=-1;view='play';shuffle();draw();scrollTo({top:0})};
+$('see').onclick=()=>{view='dist';draw();$('dist').scrollIntoView({block:'start'})};
+$('back').onclick=()=>{view='result';draw();$('end').scrollIntoView({block:'start'})};
+const ro=new ResizeObserver(()=>charts());ro.observe(document.querySelector('main'));
+const start=d=>{if(d&&d.S&&'guns' in d.S&&d.view){S=d.S;step=d.step;mine=d.mine;view=d.view;order=d.order}else shuffle();draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S,step,mine,view,order}));h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
